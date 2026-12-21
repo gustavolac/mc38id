@@ -39,6 +39,8 @@ EXPR = ["Epcam", "Krt8", "Krt18", "Krt19", "Cdh1", "Elf3", "Vim", "Col1a1", "Col
 HOUSEKEEPING = ["Actb", "Gapdh", "Rpl13a", "Ppia"]
 DRIVERS = [("Ptpn11_G503V", ("chr5", "121268529", None)), ("Kras_G13R", ("chr6", "145192495", "G")),
            ("Kras_G12C", ("chr6", "145192498", "A")), ("Kras_G12D", ("chr6", "145192497", "T"))]
+LINE_PREFIXES = ("line_",)   # catalogue classes of other mouse cell lines
+def line_label(k): return k.split("_", 1)[1]
 MIN_DEPTH, MIN_ALT, MIN_SITES, MIN_FRAC, TRACE_FRAC, TRACE_SITES = 8, 2, 10, 0.30, 0.08, 8
 MAIN = ("A_T", "Bp", "C", "Q")      # lineages that must be evaluable before "none_detected" is stated
 LOW_FRACTION = 0.10                 # calls whose mean alternate-allele fraction x 2 is below this are flagged
@@ -65,7 +67,7 @@ class Panel:
         for label, (ch, po, alt) in DRIVERS:
             if label == "Ptpn11_G503V": self.driver[label] = "MARC:Ptpn11_G503V"
             else: self.driver[label] = self.pos.get((ch, po, alt))
-        self.lines = sorted(k for k in set(self.cls.values()) if k.startswith("linha_") and k != "linha_MCA205")
+        self.lines = sorted(k for k in set(self.cls.values()) if k.startswith(LINE_PREFIXES) and line_label(k) != "MCA205")
 
     def sites_from_counts(self, path):
         n = collections.defaultdict(lambda: [0, 0])
@@ -98,11 +100,11 @@ def classify(P, n):
     def frac(k): return st[k][1] / st[k][0] if st[k][0] else 0.0
     def present(k): return st[k][0] >= MIN_SITES and frac(k) >= MIN_FRAC
     def trace(k): return not present(k) and st[k][1] >= TRACE_SITES and frac(k) >= TRACE_FRAC
-    calls = [(k, lab) for k, lab, _ in LINEAGES if present(k)] + [(k, k[6:]) for k in P.lines if present(k)]
+    calls = [(k, lab) for k, lab, _ in LINEAGES if present(k)] + [(k, line_label(k)) for k in P.lines if present(k)]
     labs = [lab for k, lab in calls]
     if "CT26" in labs and "MC38-F" in labs: calls = [c for c in calls if c[1] != "MC38-F"]   # F list holds BALB/c germline not in MGP
     if not calls and present("BM"): calls = [("BM", "B/MCA205-trunk")]
-    traces = ["%s:%d/%d" % (lab, st[k][1], st[k][0]) for k, lab, _ in LINEAGES if trace(k)] + ["%s:%d/%d" % (k[6:], st[k][1], st[k][0]) for k in P.lines if trace(k)]
+    traces = ["%s:%d/%d" % (lab, st[k][1], st[k][0]) for k, lab, _ in LINEAGES if trace(k)] + ["%s:%d/%d" % (line_label(k), st[k][1], st[k][0]) for k in P.lines if trace(k)]
     # "none_detected" is only stated when every main MC38 lineage could have been seen
     not_eval = [lab for k, lab, _ in LINEAGES if k in MAIN and st[k][0] < MIN_SITES]
     purity = {lab: 2 * st[k][2] / st[k][0] for k, lab in calls if st[k][0]}
@@ -156,7 +158,7 @@ def main():
             x = r["st"]["BM"]; print("  %-8s %5d/%-5d sites detected  trunk shared by MC38-B and MCA205" % ("B/MCA205", x[1], x[0]))
             for k in P.lines:
                 x = r["st"][k]
-                if x[1] >= TRACE_SITES: print("  %-8s %5d/%-5d sites detected  other mouse line" % (k[6:], x[1], x[0]))
+                if x[1] >= TRACE_SITES: print("  %-8s %5d/%-5d sites detected  other mouse line" % (line_label(k), x[1], x[0]))
             print("  traces: %s" % (", ".join(r["traces"]) or "none"))
             if r["not_eval"]: print("  not evaluable (fewer than %d covered sites): %s" % (MIN_SITES, ", ".join(r["not_eval"])))
             print("  drivers (alt/total reads): " + ", ".join("%s %s" % (x, d(x)) for x in r["drv"]))

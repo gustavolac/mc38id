@@ -105,7 +105,7 @@ together with the script that regenerates every number quoted in the text.
 
 ## Panel
 
-`panel/` (GRCm39 coordinates): `sites.tsv` (chrom, pos, ref, alt, name, class), `kmers.tsv`
+`panel/` (GRCm39 coordinates; classes explained in `panel/CLASSES.md`): `sites.tsv` (chrom, pos, ref, alt, name, class), `kmers.tsv`
 (k-mer, site name, allele), `kmers.txt` (the k-mers alone), `strains.tsv` (strain genotypes at
 Mouse Genomes Project sites). See `panel/VERSION`.
 
