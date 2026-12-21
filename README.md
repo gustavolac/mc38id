@@ -1,11 +1,19 @@
 # mc38id
 
-**Which tumor is this "MC38" sample?**
+**Which tumor is this "MC38" sample?** Cell line authentication for the mouse tumor model MC38
+(also written MC-38, MCA-38, Colon 38, murine colon adenocarcinoma 38) from sequencing reads.
 
-Public sequencing data labelled as the mouse cell line MC38 come from several unrelated tumors, and
-some are other cell lines altogether. `mc38id` assigns a sequencing library (RNA-seq, exome, WGS,
-ATAC/ChIP with enough coverage) to one of these lineages without alignment, by counting
-lineage-specific 31-mers in the reads. A typical RNA-seq library is classified in seconds to minutes.
+Public sequencing data labelled MC38 come from several unrelated tumors, and some datasets are other cell
+lines altogether (CT26, B16F10, mixtures). The standard marker tests cannot separate tumors of the same
+inbred mouse strain. `mc38id` assigns a sequencing library (RNA-seq, exome, WGS, or ATAC/ChIP with enough
+coverage) to a lineage without alignment, by counting lineage-specific 31-mers in the reads. A typical
+RNA-seq library is classified in seconds to minutes on one computer.
+
+Use it to check your own MC38 stock, to find out which lineage a published dataset used before comparing
+results across laboratories, or to screen for cross-contamination with CT26, MCA205 or B16F10.
+
+Keywords: MC38, MC-38, cell line authentication, misidentified cell lines, syngeneic mouse models,
+immuno-oncology, k-mer genotyping, Kras G12C, Kras G13R, Ptpn11 G503V, MCA205, CT26.
 
 > **Status: preliminary.** Panel v3 and the decision rule were built in an exploratory analysis of
 > public data and are being written up. Lineage names (MC38-A … MC38-F) are provisional.
