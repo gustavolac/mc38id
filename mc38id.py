@@ -18,6 +18,10 @@ Decision rule (per lineage, over its private somatic sites):
   trace          : >= 8 detected sites and >= 8% of evaluable sites detected (reported, not called)
 In pure cultures of one lineage, sites of the other lineages are detected at about 1-2% (sequencing
 noise), so 30% leaves a wide margin and still calls tumors diluted by host tissue.
+  low_fraction   : a call whose mean alternate-allele fraction (x2) is below 10% is flagged: the lineage
+                   is a small part of the sample (host tissue, contamination, or index hopping)
+  none_detected  : stated only when lineages A, B, C and D all had >= 10 evaluable sites; otherwise the
+                   verdict is insufficient_coverage and the lineages that could not be evaluated are listed
 """
 import sys, os, argparse, collections
 
@@ -36,6 +40,8 @@ HOUSEKEEPING = ["Actb", "Gapdh", "Rpl13a", "Ppia"]
 DRIVERS = [("Ptpn11_G503V", ("chr5", "121268529", None)), ("Kras_G13R", ("chr6", "145192495", "G")),
            ("Kras_G12C", ("chr6", "145192498", "A")), ("Kras_G12D", ("chr6", "145192497", "T"))]
 MIN_DEPTH, MIN_ALT, MIN_SITES, MIN_FRAC, TRACE_FRAC, TRACE_SITES = 8, 2, 10, 0.30, 0.08, 8
+MAIN = ("A_T", "Bp", "C", "Q")      # lineages that must be evaluable before "none_detected" is stated
+LOW_FRACTION = 0.10                 # calls whose mean alternate-allele fraction x 2 is below this are flagged
 
 
 class Panel:
@@ -97,10 +103,13 @@ def classify(P, n):
     if "CT26" in labs and "MC38-F" in labs: calls = [c for c in calls if c[1] != "MC38-F"]   # F list holds BALB/c germline not in MGP
     if not calls and present("BM"): calls = [("BM", "B/MCA205-trunk")]
     traces = ["%s:%d/%d" % (lab, st[k][1], st[k][0]) for k, lab, _ in LINEAGES if trace(k)] + ["%s:%d/%d" % (k[6:], st[k][1], st[k][0]) for k in P.lines if trace(k)]
-    nmax = max([st[k][0] for k, _, _ in LINEAGES] + [0])
-    if len(calls) == 1: verdict = calls[0][1]
-    elif len(calls) > 1: verdict = "mixture:" + "+".join(lab for _, lab in calls)
-    elif nmax < MIN_SITES: verdict = "insufficient_coverage"
+    # "none_detected" is only stated when every main MC38 lineage could have been seen
+    not_eval = [lab for k, lab, _ in LINEAGES if k in MAIN and st[k][0] < MIN_SITES]
+    purity = {lab: 2 * st[k][2] / st[k][0] for k, lab in calls if st[k][0]}
+    def tag(k, lab): return lab + ("(low_fraction)" if purity.get(lab, 1.0) < LOW_FRACTION else "")
+    if len(calls) == 1: verdict = tag(*calls[0])
+    elif len(calls) > 1: verdict = "mixture:" + "+".join(tag(k, lab) for k, lab in calls)
+    elif not_eval: verdict = "insufficient_coverage"
     else: verdict = "none_detected"
     branch = ""
     if verdict == "MC38-A" and st["A_K"][0] >= 5 and st["A_L"][0] >= 10:
@@ -120,8 +129,7 @@ def classify(P, n):
     sex = "-"
     if hk >= 20:
         y = max(ex["Ddx3y"], ex["Eif2s3y"]); sex = "male" if y >= 0.01 else "female" if ex["Xist"] >= 0.01 else "undetermined"
-    purity = {lab: 2 * st[k][2] / st[k][0] for k, lab in calls if st[k][0]}
-    return dict(verdict=verdict, branch=branch, traces=traces, st=st, drv=drv, strain=strain, conc=conc, hk=hk, ex=ex, sex=sex, purity=purity)
+    return dict(verdict=verdict, not_eval=not_eval, branch=branch, traces=traces, st=st, drv=drv, strain=strain, conc=conc, hk=hk, ex=ex, sex=sex, purity=purity)
 
 
 def main():
@@ -134,7 +142,7 @@ def main():
     P = Panel(a.panel)
     cl = [k for k, _, _ in LINEAGES] + ["BM", "A_K", "A_L"] + P.lines
     if not a.long:
-        print("\t".join(["sample", "verdict", "A_branch", "traces", "mean_alt_fraction_x2"] + [k for k in cl] +
+        print("\t".join(["sample", "verdict", "A_branch", "traces", "not_evaluable", "mean_alt_fraction_x2"] + [k for k in cl] +
                         ["Ptpn11_G503V", "Kras_G13R", "Kras_G12C", "Kras_G12D", "Kras_G12D+V8M", "strain", "strain_concordance", "sex", "housekeeping_depth"] + EXPR))
     for f in a.files:
         s = os.path.basename(f).split(".")[0]
@@ -150,11 +158,12 @@ def main():
                 x = r["st"][k]
                 if x[1] >= TRACE_SITES: print("  %-8s %5d/%-5d sites detected  other mouse line" % (k[6:], x[1], x[0]))
             print("  traces: %s" % (", ".join(r["traces"]) or "none"))
+            if r["not_eval"]: print("  not evaluable (fewer than %d covered sites): %s" % (MIN_SITES, ", ".join(r["not_eval"])))
             print("  drivers (alt/total reads): " + ", ".join("%s %s" % (x, d(x)) for x in r["drv"]))
             print("  strain: %s (concordance %.3f)   sex: %s" % (r["strain"], r["conc"], r["sex"]))
             if r["hk"] >= 20: print("  expression relative to housekeeping: " + ", ".join("%s %.3f" % (x, r["ex"][x]) for x in EXPR))
         else:
-            print("\t".join([s, r["verdict"], r["branch"], ";".join(r["traces"]), pur] + ["%d/%d" % (r["st"][k][1], r["st"][k][0]) for k in cl] +
+            print("\t".join([s, r["verdict"], r["branch"], ";".join(r["traces"]), ";".join(r["not_eval"]), pur] + ["%d/%d" % (r["st"][k][1], r["st"][k][0]) for k in cl] +
                             [d(x) for x in ("Ptpn11_G503V", "Kras_G13R", "Kras_G12C", "Kras_G12D", "Kras_G12D+V8M")] +
                             [r["strain"], "%.3f" % r["conc"], r["sex"], "%.0f" % r["hk"]] + ["%.3f" % r["ex"][x] if r["ex"][x] is not None else "-" for x in EXPR]))
 

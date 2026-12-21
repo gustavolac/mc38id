@@ -31,14 +31,24 @@ It also reports read support for the driver sites, the best-matching mouse strai
 Genomes Project sites), and, for RNA-seq, expression of epithelial/mesenchymal/immune marker genes
 relative to housekeeping genes.
 
-## Install
+## Quick start (no compiler needed)
+
+```
+git clone <this repository> && cd mc38id
+reproduce/example.sh          # downloads one public run (~1 GB), checks it, classifies it; expected verdict: MC38-A
+reproduce/classify_sra_run.sh SRRxxxxxxx   # any other public run, by accession
+```
+
+`bin/kcount-linux-x86_64` is a prebuilt counter for 64-bit Linux (needs only glibc 2.14 or newer; checksum
+in `bin/SHA256SUMS`). The scripts use it when `kcount` has not been built. They need `curl`, `gzip` and
+Python 3 (standard library only).
+
+## Build and test from source
 
 ```
 make          # builds kcount (C, needs only a C compiler with pthreads)
-make test     # classifies six bundled examples and checks the result
+make test     # classifier on six bundled examples; counter against a brute-force reference on synthetic reads
 ```
-
-`mc38id.py` needs Python 3 (standard library only).
 
 ## Use
 
@@ -67,6 +77,10 @@ allele and one on the alternate allele, both strands):
 - detected site: alternate count ≥ 2
 - **present**: ≥ 10 evaluable sites and ≥ 30 % of them detected
 - trace (reported, not called): ≥ 8 detected sites and ≥ 8 % of evaluable sites
+- `(low_fraction)` is appended to a call whose mean alternate-allele fraction (×2) is below 10 %: the
+  lineage is a small part of the sample (tumor in host tissue, contamination, or index hopping)
+- `none_detected` is stated only when lineages A, B, C and D each had ≥ 10 evaluable sites; otherwise the
+  verdict is `insufficient_coverage`, and the column `not_evaluable` lists what could not be assessed
 
 In pure cultures of one lineage, sites of the other lineages are detected at about 1–2 %
 (sequencing noise), so the 30 % threshold leaves a wide margin and still calls tumors diluted by
@@ -79,6 +93,15 @@ matches; unlike a general k-mer counter it stores only the listed k-mers, so the
 and stays in the CPU cache. On 10.4 million reads (6.4 GB FASTQ in RAM) with the 52k-k-mer panel it
 took 18.7 s on one thread and 2.3 s on eight, against 250.9 s and 36.8 s for `jellyfish count --if`
 (2.3.1) on the same machine, with identical counts.
+
+It prints `kcount: N sequences, M bases` on stderr. Compare M with the size of the run at the archive: a
+stream cut short by a network error gives a smaller number, and its result should not be trusted. Gzip
+input given as a file and malformed FASTQ are refused with a non-zero exit status.
+
+## Reproducing the tables of the paper
+
+The run accessions, the per-run site tables and the per-study table will be added here with the preprint,
+together with the script that regenerates every number quoted in the text.
 
 ## Panel
 
