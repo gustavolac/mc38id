@@ -15,12 +15,12 @@ lineage-specific 31-mers in the reads. A typical RNA-seq library is classified i
 | Label | Meaning | Marker |
 |---|---|---|
 | `MC38-A` | MC38 lineage A; branch reported as Kerafast-like / Leiden-like | Ptpn11 G503V |
-| `MC38-B` | MC38 lineage B; shares a mutational trunk with the fibrosarcoma line MCA205 | Kras G12C |
+| `MC38-B` | MC38 lineage B; shares several hundred mutations with public cultures of the fibrosarcoma line MCA205 | Kras G12C |
 | `MC38-C` | MC38 lineage C | Kras G13R |
 | `MC38-D` | MC38 lineage D (epithelial expression profile, C>T-dominated spectrum) | – |
 | `MC38-E` | lineage seen in one study (PRJNA1226250), C57BL/6 | – |
 | `MC38-F` | lineage seen in one study (PRJNA1534888), BALB/c | – |
-| `MCA205` | MCA205 branch (not MC38-B) | Kras G12C |
+| `MCA205` | MCA205 cultures (mutation set absent from MC38-B) | Kras G12C |
 | `CT26` | CT26 (BALB/c) | Kras G12D + V8M in cis |
 | `B16F10`, `LL2`, `EL4`, `PAN02`, … | other mouse lines (private-mutation catalogues) | – |
 | `mixture:X+Y` | two lineages present in the same library | – |

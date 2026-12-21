@@ -27,12 +27,12 @@ import sys, os, argparse, collections
 
 LINEAGES = [  # (panel class, label, description)
     ("A_T",  "MC38-A",  "MC38 lineage A (Ptpn11 G503V)"),
-    ("Bp",   "MC38-B",  "MC38 lineage B (Kras G12C; shares a trunk with MCA205)"),
+    ("Bp",   "MC38-B",  "MC38 lineage B (Kras G12C; shares several hundred mutations with MCA205 cultures)"),
     ("C",    "MC38-C",  "MC38 lineage C (Kras G13R)"),
     ("Q",    "MC38-D",  "MC38 lineage D (epithelial; C>T spectrum)"),
     ("X650", "MC38-E",  "lineage of PRJNA1226250 (C57BL/6; low mutation burden)"),
     ("X910", "MC38-F",  "lineage of PRJNA1534888 (BALB/c; epithelial)"),
-    ("Mp",   "MCA205",  "MCA205 fibrosarcoma branch"),
+    ("Mp",   "MCA205",  "MCA205 cultures (set absent from MC38-B)"),
     ("CT26", "CT26",    "CT26 (BALB/c; Kras G12D + V8M)"),
 ]
 EXPR = ["Epcam", "Krt8", "Krt18", "Krt19", "Cdh1", "Elf3", "Vim", "Col1a1", "Col3a1", "Ptprc", "Xist", "Ddx3y", "Eif2s3y"]
@@ -103,7 +103,7 @@ def classify(P, n):
     calls = [(k, lab) for k, lab, _ in LINEAGES if present(k)] + [(k, line_label(k)) for k in P.lines if present(k)]
     labs = [lab for k, lab in calls]
     if "CT26" in labs and "MC38-F" in labs: calls = [c for c in calls if c[1] != "MC38-F"]   # F list holds BALB/c germline not in MGP
-    if not calls and present("BM"): calls = [("BM", "B/MCA205-trunk")]
+    if not calls and present("BM"): calls = [("BM", "B/MCA205-shared")]
     traces = ["%s:%d/%d" % (lab, st[k][1], st[k][0]) for k, lab, _ in LINEAGES if trace(k)] + ["%s:%d/%d" % (line_label(k), st[k][1], st[k][0]) for k in P.lines if trace(k)]
     # "none_detected" is only stated when every main MC38 lineage could have been seen
     not_eval = [lab for k, lab, _ in LINEAGES if k in MAIN and st[k][0] < MIN_SITES]
@@ -155,7 +155,7 @@ def main():
             print("== %s\n  verdict: %s%s" % (s, r["verdict"], ("  (A branch: %s)" % r["branch"]) if r["branch"] else ""))
             for k, lab, desc in LINEAGES:
                 x = r["st"][k]; print("  %-8s %5d/%-5d sites detected  %s" % (lab, x[1], x[0], desc))
-            x = r["st"]["BM"]; print("  %-8s %5d/%-5d sites detected  trunk shared by MC38-B and MCA205" % ("B/MCA205", x[1], x[0]))
+            x = r["st"]["BM"]; print("  %-8s %5d/%-5d sites detected  set shared by MC38-B and MCA205 cultures" % ("B/MCA205", x[1], x[0]))
             for k in P.lines:
                 x = r["st"][k]
                 if x[1] >= TRACE_SITES: print("  %-8s %5d/%-5d sites detected  other mouse line" % (line_label(k), x[1], x[0]))
