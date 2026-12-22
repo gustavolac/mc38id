@@ -30,8 +30,8 @@ LINEAGES = [  # (panel class, label, description)
     ("Bp",   "MC38-B",  "MC38 lineage B (Kras G12C; shares several hundred mutations with MCA205 cultures)"),
     ("C",    "MC38-C",  "MC38 lineage C (Kras G13R)"),
     ("Q",    "MC38-D",  "MC38 lineage D (epithelial; C>T spectrum)"),
-    ("X650", "MC38-E",  "lineage of PRJNA1226250 (C57BL/6; low mutation burden)"),
-    ("X910", "MC38-F",  "lineage of PRJNA1534888 (BALB/c; epithelial)"),
+    ("X650", "unconfirmed-E", "mutation set seen in a single study (PRJNA1226250); not counted as a lineage"),
+    ("X910", "4T1", "4T1 mammary carcinoma (BALB/c); set carried by 4T1 data of six studies"),
     ("Mp",   "MCA205",  "MCA205 cultures (set absent from MC38-B)"),
     ("CT26", "CT26",    "CT26 (BALB/c; Kras G12D + V8M)"),
 ]
@@ -102,7 +102,7 @@ def classify(P, n):
     def trace(k): return not present(k) and st[k][1] >= TRACE_SITES and frac(k) >= TRACE_FRAC
     calls = [(k, lab) for k, lab, _ in LINEAGES if present(k)] + [(k, line_label(k)) for k in P.lines if present(k)]
     labs = [lab for k, lab in calls]
-    if "CT26" in labs and "MC38-F" in labs: calls = [c for c in calls if c[1] != "MC38-F"]   # F list holds BALB/c germline not in MGP
+    if "CT26" in labs and "4T1" in labs: calls = [c for c in calls if c[1] != "4T1"]   # the 4T1 list holds some BALB/c germline not in MGP
     if not calls and present("BM"): calls = [("BM", "B/MCA205-shared")]
     traces = ["%s:%d/%d" % (lab, st[k][1], st[k][0]) for k, lab, _ in LINEAGES if trace(k)] + ["%s:%d/%d" % (line_label(k), st[k][1], st[k][0]) for k in P.lines if trace(k)]
     # "none_detected" is only stated when every main MC38 lineage could have been seen

@@ -11,8 +11,8 @@
 | `B1` | 551 | Further mutations of one lineage-B reference sample (not used for the call). | – |
 | `C` | 95 | Somatic mutations of MC38 lineage C. | MC38-C |
 | `Q` | 1,103 | Somatic mutations of MC38 lineage D. | MC38-D |
-| `X650` | 95 | Variants of the lineage seen in study PRJNA1226250. | MC38-E |
-| `X910` | 111 | Variants of the BALB/c lineage seen in study PRJNA1534888. | MC38-F |
+| `X650` | 95 | Mutation set seen in a single study (PRJNA1226250). | unconfirmed-E |
+| `X910` | 111 | Mutation set first seen in study PRJNA1534888 and carried by 4T1 data of six studies. | 4T1 |
 | `CT26` | 741 | Mutations shared by two CT26 samples from independent studies. | CT26 |
 | `X092`, `X844` | 170 each | Sample-specific sets kept as controls (a CT26 sample; a host-tissue sample). | – |
 | `line_<NAME>` | up to 600 each | Published private mutations of other mouse lines (B16F10, EL4, ID8, LL2, MCA205, PAN02, TC1, TRAMPC2). | the line's name |
@@ -22,4 +22,4 @@
 `kmers.tsv` columns: 31-mer, site name, allele (`ref` or `alt`). Expression probes are named `e:<Gene>:<n>`
 (allele `ref`) and are not in `sites.tsv`.
 
-Lineage names A to F are provisional. Sets `C` and `X910` are small and were derived from RNA data only.
+Lineage names A to D are provisional. Sets `C` and `X910` are small and were derived from RNA data only.
