@@ -120,9 +120,12 @@ input given as a file and malformed FASTQ are refused with a non-zero exit statu
 | `supplementary_table_4_B_MCA205_alignment.tsv` | alignment-based check, run by run, of the sets shared by, and private to, MC38-B and MCA205 data |
 | `supplementary_table_5_pairwise_sharing_before_filter.tsv` | candidate somatic mutations of each lineage reference found in the references of the others, with no filter between lineages |
 | `supplementary_table_6_runs_outside_census.tsv` | control cell lines (CT26, 4T1, MCA205, MCA101, RAW264.7) and the second study of lineage D |
-| `figure2_mutation_types.tsv`, `figure3_studies_by_year.tsv`, `figure4_expression.tsv` | the numbers plotted in Figures 2 to 4 |
+| `supp_figure1_mutation_types.tsv`, `supp_figure2_studies_by_year.tsv`, `supp_figure3_expression.tsv` | the numbers plotted in Supplementary Figures 1 to 3 |
 
 Any row of Supplementary Table 2 can be reproduced from the public archive with `reproduce/classify_sra_run.sh <run>`.
+
+The scripts that built the panel and these tables are in `analysis/`, with their own README. They are a record of
+what was run for the paper, not a packaged pipeline.
 
 ## Panel
 
