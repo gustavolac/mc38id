@@ -2,7 +2,7 @@
 
 *Working paper, not peer reviewed. Version of 22 December 2026. Posted with the code and tables in this repository.*
 
-[PDF version](MC38_four_tumors_working_paper.pdf)
+[PDF version](MC38_four_tumors_working_paper.pdf) · [Supplementary tables](supplementary_tables.md) ([PDF](MC38_four_tumors_supplementary_tables.pdf))
 
 **Gustavo Gilson Lacerda Costa**
 
@@ -210,6 +210,19 @@ The control lines behave as expected. Four CT26 datasets from four independent s
 Historical notes. In 1987 a tumor written MCA-38, described there as an adenocarcinoma, was used in the same experiments as four newly induced sarcomas named MCA-101, -102, -105 and -106 (14). A 1991 abstract lists MC-38 among methylcholanthrene-induced sarcoma cells (15), which may be loose wording. The earliest abstract we found that names MCA 205 is also from 1991 (16). MCA-38 is still a registered synonym of MC38 (2). We found no published record of an exchange, and we do not claim one.
 
 **Residue numbering.** Ptpn11 G503V follows the numbering used in the literature; in the reference mouse transcript the same change is G507V.
+
+## Supplementary tables
+
+The tables are printed in condensed form in [supplementary_tables.md](supplementary_tables.md) ([PDF](MC38_four_tumors_supplementary_tables.pdf)); the full files are in the `tables/` folder of the repository.
+
+| Table | Content | File |
+|---|---|---|
+| 1 | the 128 studies (BioProject accessions): category, verdict, runs analysed, marker mutations, declared source, release year, publication | `tables/supplementary_table_1_studies.tsv` |
+| 2 | the 562 runs (run accessions): verdict, sites detected and evaluable per mutation set, markers, strain, marker-gene expression | `tables/supplementary_table_2_runs.tsv` |
+| 3 | the mutations of each set, with gene and protein change | `tables/supplementary_table_3_mutation_sets.tsv` |
+| 4 | alignment-based comparison of lineage B and MCA205, run by run | `tables/supplementary_table_4_B_MCA205_alignment.tsv` |
+| 5 | pairwise sharing between lineage references with no filter between lineages | `tables/supplementary_table_5_pairwise_sharing_before_filter.tsv` |
+| 6 | control cell lines and the second study of lineage D | `tables/supplementary_table_6_runs_outside_census.tsv` |
 
 ## References
 
