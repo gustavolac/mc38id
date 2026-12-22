@@ -29,7 +29,7 @@ immuno-oncology, k-mer genotyping, Kras G12C, Kras G13R, Ptpn11 G503V, MCA205, C
 | `MC38-D` | MC38 lineage D (epithelial expression profile, C>T-dominated spectrum) | – |
 | `unconfirmed-E` | mutation set seen in a single study (PRJNA1226250); not counted as a lineage | – |
 | `4T1` | 4T1 mammary carcinoma (BALB/c); set carried by 4T1 data of six studies | – |
-| `MCA205` | MCA205 cultures (mutation set absent from MC38-B) | Kras G12C |
+| `MCA205` | data labelled MCA205 (mutation set absent from MC38-B; MCA205 data also carry the set shared with MC38-B) | Kras G12C |
 | `CT26` | CT26 (BALB/c) | Kras G12D + V8M in cis |
 | `B16F10`, `LL2`, `EL4`, `PAN02`, … | other mouse lines (private-mutation catalogues) | – |
 | `mixture:X+Y` | two lineages present in the same library | – |
@@ -92,8 +92,9 @@ allele and one on the alternate allele, both strands):
   verdict is `insufficient_coverage`, and the column `not_evaluable` lists what could not be assessed
 
 In pure cultures of one lineage, sites of the other lineages are detected at about 1–2 %
-(sequencing noise), so the 30 % threshold leaves a wide margin and still calls tumors diluted by
-host tissue. Counting sites rather than reads keeps highly expressed genes from dominating.
+(mostly sequencing errors at deeply covered sites), so the 30 % threshold leaves a wide margin for
+cultures. A tumor heavily diluted by host tissue can fall below it and is then reported as not detected;
+look at the per-set fractions before concluding that a lineage is absent. Counting sites rather than reads keeps highly expressed genes from dominating.
 
 ## kcount
 
@@ -113,10 +114,12 @@ input given as a file and malformed FASTQ are refused with a non-zero exit statu
 
 | File | Content |
 |---|---|
-| `supplementary_table_1_studies.tsv` | the 128 studies: category, verdict, runs analysed, marker mutations, declared supplier, release year, publication |
+| `supplementary_table_1_studies.tsv` | the 128 studies: category, verdict, runs analysed, marker mutations, source as declared in the publication (not verified), release year, publication |
 | `supplementary_table_2_runs.tsv` | the 562 runs: verdict, sites detected / evaluable per mutation set, marker mutations, strain, marker-gene expression |
 | `supplementary_table_3_mutation_sets.tsv` | the mutations of each set (GRCm39), with gene, codon and protein change |
-| `supplementary_table_4_B_MCA205_alignment.tsv` | alignment-based check of the sets shared by, and private to, MC38-B and MCA205 |
+| `supplementary_table_4_B_MCA205_alignment.tsv` | alignment-based check, run by run, of the sets shared by, and private to, MC38-B and MCA205 data |
+| `supplementary_table_5_pairwise_sharing_before_filter.tsv` | candidate somatic mutations of each lineage reference found in the references of the others, with no filter between lineages |
+| `supplementary_table_6_runs_outside_census.tsv` | control cell lines (CT26, 4T1, MCA205, MCA101, RAW264.7) and the second study of lineage D |
 | `figure2_mutation_types.tsv`, `figure3_studies_by_year.tsv`, `figure4_expression.tsv` | the numbers plotted in Figures 2 to 4 |
 
 Any row of Supplementary Table 2 can be reproduced from the public archive with `reproduce/classify_sra_run.sh <run>`.
