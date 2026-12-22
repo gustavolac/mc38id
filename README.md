@@ -12,6 +12,10 @@ RNA-seq library is classified in seconds to minutes on one computer.
 Use it to check your own MC38 stock, to find out which lineage a published dataset used before comparing
 results across laboratories, or to screen for cross-contamination with CT26, MCA205 or B16F10.
 
+**Paper.** The analysis behind this tool is written up in [`paper/`](paper/README.md): a replication and extension of
+an AI-generated conjecture, on public sequencing data from 128 studies labelled MC38. It is a working paper, not peer
+reviewed. The lineage of every study is in [`tables/supplementary_table_1_studies.tsv`](tables/supplementary_table_1_studies.tsv).
+
 Keywords: MC38, MC-38, cell line authentication, misidentified cell lines, syngeneic mouse models,
 immuno-oncology, k-mer genotyping, Kras G12C, Kras G13R, Ptpn11 G503V, MCA205, CT26.
 
@@ -140,6 +144,11 @@ Mouse Genomes Project sites). See `panel/VERSION`.
 - Sex is not inferred (the Xist/Y k-mers are not validated).
 - Low-coverage libraries (sorted cells, shallow ATAC/ChIP) are often `insufficient_coverage`.
 - In FASTA input with sequences wrapped over several lines, k-mers spanning a line break are missed.
+
+## How to cite
+
+Costa GGL. Public sequencing data labelled MC38 come from at least four unrelated mouse tumors. Working paper, 2026.
+https://github.com/gustavolac/mc38id (see `CITATION.cff`).
 
 ## License
 

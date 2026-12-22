@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this tool, the panel or the tables, please cite the working paper."
+title: "mc38id: lineage identification for sequencing data labelled MC38"
+type: software
+authors:
+  - family-names: Costa
+    given-names: Gustavo Gilson Lacerda
+    affiliation: "Centro Nacional de Processamento de Alto Desempenho em São Paulo (CENAPAD-SP), Universidade Estadual de Campinas (UNICAMP)"
+repository-code: "https://github.com/gustavolac/mc38id"
+license: MIT
+date-released: "2026-12-22"
+preferred-citation:
+  type: report
+  title: "Public sequencing data labelled MC38 come from at least four unrelated mouse tumors"
+  authors:
+    - family-names: Costa
+      given-names: Gustavo Gilson Lacerda
+  year: 2026
+  url: "https://github.com/gustavolac/mc38id/blob/main/paper/README.md"
+  notes: "Working paper, not peer reviewed."
