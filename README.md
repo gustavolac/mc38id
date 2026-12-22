@@ -14,7 +14,7 @@ results across laboratories, or to screen for cross-contamination with CT26, MCA
 
 **Paper.** The analysis behind this tool is written up in [`paper/`](paper/README.md): a replication and extension of
 an AI-generated conjecture, on public sequencing data from 128 studies labelled MC38. It is a working paper, not peer
-reviewed. The lineage of every study is in [`tables/supplementary_table_1_studies.tsv`](tables/supplementary_table_1_studies.tsv).
+reviewed. A [PDF](paper/MC38_four_tumors_working_paper.pdf) is in the same folder. The lineage of every study is in [`tables/supplementary_table_1_studies.tsv`](tables/supplementary_table_1_studies.tsv).
 
 Keywords: MC38, MC-38, cell line authentication, misidentified cell lines, syngeneic mouse models,
 immuno-oncology, k-mer genotyping, Kras G12C, Kras G13R, Ptpn11 G503V, MCA205, CT26.

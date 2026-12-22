@@ -2,6 +2,8 @@
 
 *Working paper, not peer reviewed. Version of 22 December 2026. Posted with the code and tables in this repository.*
 
+[PDF version](MC38_four_tumors_working_paper.pdf)
+
 **Gustavo Gilson Lacerda Costa**
 
 Centro Nacional de Processamento de Alto Desempenho em São Paulo (CENAPAD-SP), Universidade Estadual de Campinas (UNICAMP), Campinas, Brazil
