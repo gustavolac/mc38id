@@ -60,7 +60,7 @@ Python 3 (standard library only).
 
 ```
 make          # builds kcount (C, needs only a C compiler with pthreads)
-make test     # classifier on six bundled examples; counter against a brute-force reference on synthetic reads
+make test     # classifier on six bundled examples; low-depth mode on subsampled examples; counter against a brute-force reference on synthetic reads
 ```
 
 ## Use
@@ -99,6 +99,37 @@ In pure cultures of one lineage, sites of the other lineages are detected at abo
 (mostly sequencing errors at deeply covered sites), so the 30 % threshold leaves a wide margin for
 cultures. A tumor heavily diluted by host tissue can fall below it and is then reported as not detected;
 look at the per-set fractions before concluding that a lineage is absent. Counting sites rather than reads keeps highly expressed genes from dominating.
+
+### Low-depth mode (optional)
+
+```
+./mc38id.py --panel panel --low-depth sample.counts.tsv
+```
+
+For libraries in which few sites reach 8 reads, such as 10x 3' single-cell RNA-seq or sorted immune cells from a
+tumor. The mode was suggested by Lucas Farias Rodrigues ([issue 1](https://github.com/gustavolac/mc38id/issues/1)),
+who reported that the standard rule returns `insufficient_coverage` on most 10x 3' libraries. It is applied only when
+the standard rule ends in `insufficient_coverage` or `none_detected`; a call made by the standard rule is never changed,
+and without the option the output is the same as before.
+
+- covered site: reference + alternate count ≥ 1; detected site: alternate count ≥ 1
+- the set of each lineage (A trunk, B and MCA205 together, C, D, CT26) is compared with the sets of the other lineages
+  by a one-sided Fisher exact test
+- **called** when ≥ 5 sites are detected, the detected fraction is ≥ 5 times that of the other sets, and p < 1e-6
+- MC38-B and MCA205 data share about 500 mutations, so they are tested together; the call is `MC38-B` or `MCA205` only
+  when one private set has ≥ 3 detected sites and at least twice the detected fraction of the other, otherwise
+  `B/MCA205-shared`
+- calls are written as `MC38-A(low_depth)`, and a last column, `low_depth_tests`, gives detected/covered sites and p for
+  each test
+
+The thresholds are stricter than those proposed in the issue (p < 1e-4, no minimum ratio), which on deeply sequenced
+libraries without tumor gave marginal calls. What was checked here: the per-site counts of the 562 runs of the paper,
+whole and randomly subsampled to 10 %, 2 %, 0.5 % and 0.1 % of the reads. No library that has a call at full depth received a
+different lineage in low-depth mode. At 0.1 % of the reads the standard rule called none of the 387 single-lineage MC38 and
+CT26 libraries and the low-depth mode called 281 (A 94 of 174, B 79 of 85, C 59 of 77, D 9 of 9, CT26 40 of 42).
+Subsampling imitates fewer reads, not the 3' bias of 10x data; the mode has not been validated by us on 10x libraries
+of known lineage. Treat a low-depth call as a lead to confirm, and remember that it says a lineage is present in the
+library, not that it is the only one. The census and the tables of the paper use the standard rule only.
 
 ## kcount
 
@@ -142,7 +173,8 @@ Mouse Genomes Project sites). See `panel/VERSION`.
 - Lineage definitions come from public data; a stock that diverged long ago may match only part of
   a lineage's sites.
 - Sex is not inferred (the Xist/Y k-mers are not validated).
-- Low-coverage libraries (sorted cells, shallow ATAC/ChIP) are often `insufficient_coverage`.
+- Low-coverage libraries (sorted cells, shallow ATAC/ChIP, 10x 3' scRNA-seq) are often `insufficient_coverage` under the
+  standard rule; see the optional low-depth mode.
 - In FASTA input with sequences wrapped over several lines, k-mers spanning a line break are missed.
 
 ## How to cite

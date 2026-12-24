@@ -1,0 +1,8 @@
+sample	verdict
+DRR1000054	CT26(low_depth)
+DRR231101	insufficient_coverage
+ERR10322285	MC38-A(low_depth)
+SRR13594949	MC38-D
+SRR16611300	MC38-C(low_depth)
+SRR27286602	MC38-B(low_depth)
+SRR30315322	MCA205(low_depth)

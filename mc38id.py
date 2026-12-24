@@ -22,8 +22,17 @@ noise), so 30% leaves a wide margin and still calls tumors diluted by host tissu
                    is a small part of the sample (host tissue, contamination, or index hopping)
   none_detected  : stated only when lineages A, B, C and D all had >= 10 evaluable sites; otherwise the
                    verdict is insufficient_coverage and the lineages that could not be evaluated are listed
+
+Optional low-depth mode (--low-depth), for libraries in which few sites reach 8 reads, such as 10x 3' single-cell
+RNA-seq (suggested by L. F. Rodrigues, issue 1). It is used only when the rule above ends in insufficient_coverage or
+none_detected, and its calls are marked "(low_depth)":
+  covered site   : ref + alt k-mer count >= 1;  detected site : alt k-mer count >= 1
+  called         : >= 5 detected sites, a detected fraction >= 5 times that of the sets of the other lineages, and
+                   one-sided Fisher exact test of the lineage's set against those sets with p < 1e-6
+  B or MCA205    : both carry the shared set; the call is MC38-B or MCA205 only when one private set has >= 3 detected
+                   sites and at least twice the detected fraction of the other, otherwise B/MCA205-shared
 """
-import sys, os, argparse, collections
+import sys, os, argparse, collections, math
 
 LINEAGES = [  # (panel class, label, description)
     ("A_T",  "MC38-A",  "MC38 lineage A (Ptpn11 G503V)"),
@@ -44,6 +53,12 @@ def line_label(k): return k.split("_", 1)[1]
 MIN_DEPTH, MIN_ALT, MIN_SITES, MIN_FRAC, TRACE_FRAC, TRACE_SITES = 8, 2, 10, 0.30, 0.08, 8
 MAIN = ("A_T", "Bp", "C", "Q")      # lineages that must be evaluable before "none_detected" is stated
 LOW_FRACTION = 0.10                 # calls whose mean alternate-allele fraction x 2 is below this are flagged
+
+
+# low-depth mode: sets tested, and the sets left out of the background of each test
+LD_SETS = ("A_T", "Bp", "BM", "C", "Q", "CT26", "Mp")
+LD_TESTS = [("MC38-A", ("A_T",)), ("B/MCA205", ("Bp", "BM", "Mp")), ("MC38-C", ("C",)), ("MC38-D", ("Q",)), ("CT26", ("CT26",))]
+LD_P, LD_SITES, LD_FOLD, LD_PRIVATE, LD_RATIO = 1e-6, 5, 5.0, 3, 2.0
 
 
 class Panel:
@@ -134,11 +149,48 @@ def classify(P, n):
     return dict(verdict=verdict, not_eval=not_eval, branch=branch, traces=traces, st=st, drv=drv, strain=strain, conc=conc, hk=hk, ex=ex, sex=sex, purity=purity)
 
 
+def _lchoose(n, k): return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+
+
+def fisher_greater(a, b, c, d):
+    """One-sided Fisher exact test: P(X >= a) for the 2x2 table [[a, b], [c, d]] (hypergeometric upper tail)."""
+    n1, n2, k = a + b, c + d, a + c
+    if n1 == 0 or k == 0: return 1.0
+    den = _lchoose(n1 + n2, k)
+    return min(1.0, sum(math.exp(_lchoose(n1, x) + _lchoose(n2, k - x) - den) for x in range(a, min(n1, k) + 1) if k - x <= n2))
+
+
+def low_depth(P, n):
+    """Low-depth rule on the same per-site counts. Returns (verdict or None, text with detected/covered and p per test)."""
+    cov = collections.Counter(); det = collections.Counter()
+    for name, (ref, alt) in n.items():
+        k = P.cls.get(name)
+        if k in LD_SETS and ref + alt >= 1: cov[k] += 1; det[k] += alt >= 1
+    calls, info = [], []
+    for lab, fg in LD_TESTS:
+        a = sum(det[k] for k in fg); n1 = sum(cov[k] for k in fg)
+        c = sum(det[k] for k in LD_SETS if k not in fg); n2 = sum(cov[k] for k in LD_SETS if k not in fg)
+        p = fisher_greater(a, n1 - a, c, n2 - c)
+        info.append("%s:%d/%d:p=%.1e" % (lab, a, n1, p))
+        if a >= LD_SITES and p < LD_P and a / n1 >= LD_FOLD * (c + 1.0) / (n2 + 2.0):
+            if lab == "B/MCA205":
+                fb = det["Bp"] / cov["Bp"] if cov["Bp"] else 0.0; fm = det["Mp"] / cov["Mp"] if cov["Mp"] else 0.0
+                if det["Bp"] >= LD_PRIVATE and fb >= LD_RATIO * fm: lab = "MC38-B"
+                elif det["Mp"] >= LD_PRIVATE and fm >= LD_RATIO * fb: lab = "MCA205"
+                else: lab = "B/MCA205-shared"
+            calls.append(lab + "(low_depth)")
+    info.append("Bp:%d/%d" % (det["Bp"], cov["Bp"])); info.append("Mp:%d/%d" % (det["Mp"], cov["Mp"]))
+    verdict = None if not calls else calls[0] if len(calls) == 1 else "mixture:" + "+".join(calls)
+    return verdict, ";".join(info)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--panel", required=True, help="panel directory (sites.tsv, kmers.tsv, strains.tsv)")
     ap.add_argument("--sites", action="store_true", help="inputs are per-site tables (name, ref, alt) instead of k-mer counts")
     ap.add_argument("--long", action="store_true", help="readable report per sample instead of one TSV line")
+    ap.add_argument("--low-depth", action="store_true", help="when the standard rule ends in insufficient_coverage or none_detected, "
+                    "apply the low-depth rule (for 10x 3' scRNA-seq and other shallow libraries); calls are marked (low_depth) and a last column is added")
     ap.add_argument("files", nargs="+")
     a = ap.parse_args()
     P = Panel(a.panel)
@@ -148,7 +200,11 @@ def main():
                         ["Ptpn11_G503V", "Kras_G13R", "Kras_G12C", "Kras_G12D", "Kras_G12D+V8M", "strain", "strain_concordance", "sex", "housekeeping_depth"] + EXPR))
     for f in a.files:
         s = os.path.basename(f).split(".")[0]
-        r = classify(P, read_sites(f) if a.sites else P.sites_from_counts(f))
+        n = read_sites(f) if a.sites else P.sites_from_counts(f)
+        r = classify(P, n); ld = ""
+        if a.low_depth:
+            v, ld = low_depth(P, n)
+            if v and r["verdict"] in ("insufficient_coverage", "none_detected"): r["verdict"] = v
         d = lambda x: "%d/%d" % r["drv"][x]
         pur = ";".join("%s:%.2f" % kv for kv in r["purity"].items())
         if a.long:
@@ -163,11 +219,12 @@ def main():
             if r["not_eval"]: print("  not evaluable (fewer than %d covered sites): %s" % (MIN_SITES, ", ".join(r["not_eval"])))
             print("  drivers (alt/total reads): " + ", ".join("%s %s" % (x, d(x)) for x in r["drv"]))
             print("  strain: %s (concordance %.3f)   sex: %s" % (r["strain"], r["conc"], r["sex"]))
+            if a.low_depth: print("  low-depth tests (detected/covered sites, p): " + ld.replace(";", ", "))
             if r["hk"] >= 20: print("  expression relative to housekeeping: " + ", ".join("%s %.3f" % (x, r["ex"][x]) for x in EXPR))
         else:
             print("\t".join([s, r["verdict"], r["branch"], ";".join(r["traces"]), ";".join(r["not_eval"]), pur] + ["%d/%d" % (r["st"][k][1], r["st"][k][0]) for k in cl] +
                             [d(x) for x in ("Ptpn11_G503V", "Kras_G13R", "Kras_G12C", "Kras_G12D", "Kras_G12D+V8M")] +
-                            [r["strain"], "%.3f" % r["conc"], r["sex"], "%.0f" % r["hk"]] + ["%.3f" % r["ex"][x] if r["ex"][x] is not None else "-" for x in EXPR]))
+                            [r["strain"], "%.3f" % r["conc"], r["sex"], "%.0f" % r["hk"]] + ["%.3f" % r["ex"][x] if r["ex"][x] is not None else "-" for x in EXPR] + ([ld] if a.low_depth else [])))
 
 
 if __name__ == "__main__":
